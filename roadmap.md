@@ -6,5 +6,5 @@
 - [ ] Commands running by themselves on the PC: waits on a program installed on the PC, built outside this web app; a website cannot run commands.
 - [ ] Beep recording was tested with simulated sound only, not with a real microphone and a real PC.
 - [x] Solutions area: one page listing the common problems, each with its own step-by-step page.
-- [x] Video for "tela-azul" (33.6 s, silent, 16:9), registered as an asset and shown on its page.
+- [ ] Redo the "tela-azul" video: physical steps only (clean RAM, check cables, enter BIOS), with pt-BR narration; then replace the asset.
 - [ ] The other 7 solution videos, same look (template in /mnt/documents/videos/modelo-animacao/): wait on the user approving the first one.

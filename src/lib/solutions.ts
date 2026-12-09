@@ -3,8 +3,6 @@
  * `video` is set only once a real video exists for that solution.
  */
 
-import telaAzulVideo from "@/assets/videos/tela-azul.mp4.asset.json";
-
 export type SolutionStep = { text: string; command?: string };
 
 export type Solution = {
@@ -44,21 +42,23 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "tela-azul",
     title: "Apareceu a tela azul",
-    summary: "O Windows mostra uma tela azul com uma carinha triste e reinicia.",
-    time: "10 a 30 minutos",
+    summary: "O Windows mostra uma tela azul e reinicia. Veja o que conferir nas peças, sem mexer no Windows.",
+    time: "20 a 40 minutos",
     signs: ["Tela azul com “Seu computador teve um problema”", "O computador reinicia sozinho", "Aparece um “código de parada” em letras maiúsculas"],
     steps: [
-      { text: "Tire uma foto da tela azul. O “código de parada” (por exemplo CRITICAL_PROCESS_DIED) diz o que deu errado. Você pode mandar a foto para o assistente." },
-      { text: "Desligue, desconecte pendrives, HDs externos e outros acessórios USB, e ligue de novo." },
-      { text: "Se o Windows abrir, guarde uma cópia dos seus arquivos importantes antes de qualquer outra coisa." },
-      { text: "Abra o menu Iniciar, digite “cmd”, clique com o botão direito em Prompt de Comando e escolha “Executar como administrador”. Rode a verificação dos arquivos do Windows e espere terminar:", command: "sfc /scannow" },
-      { text: "Em seguida, rode este conserto do Windows (precisa de internet e pode demorar):", command: "DISM /Online /Cleanup-Image /RestoreHealth" },
-      { text: "Instale as atualizações: Iniciar > Configurações > Windows Update > Verificar se há atualizações." },
-      { text: "Se a tela azul começou depois de instalar um programa ou uma peça nova, desinstale o programa ou remova a peça." },
+      { text: "Tire uma foto da tela azul com o celular. O “código de parada” (por exemplo MEMORY_MANAGEMENT) ajuda a saber qual peça olhar. Você pode mandar a foto para o assistente." },
+      { text: "Desligue o computador e tire o cabo da tomada. Em notebook, tire também o carregador. Segure o botão de ligar por 15 segundos para gastar a energia que sobrou." },
+      { text: "Desconecte pendrives, HD externo, impressora e outros acessórios. Deixe só teclado, mouse e monitor." },
+      { text: "Abra a tampa lateral do gabinete (em geral são dois parafusos atrás). Antes de tocar em qualquer peça, encoste a mão numa parte de metal sem pintura do gabinete para descarregar a estática do corpo." },
+      { text: "Ache os pentes de memória: plaquinhas compridas, em pé, perto do processador. Abra as travinhas das pontas e puxe o pente para cima, segurando pelas bordas." },
+      { text: "Limpe os contatos dourados do pente com uma borracha escolar branca, passando de leve nos dois lados. Tire os farelos com um pincel seco e macio. Passe o pincel também no encaixe da placa." },
+      { text: "Encaixe o pente de volta, na posição certa (o corte do pente casa com o do encaixe), apertando até as travinhas fecharem com um clique. Se há dois pentes, vale testar com um de cada vez." },
+      { text: "Confira com a mão se os cabos do HD ou SSD e a placa de vídeo estão firmes, sem folga." },
+      { text: "Feche a tampa, ligue na tomada e, ao ligar, aperte Delete ou F2 várias vezes para entrar na BIOS (a tela de configuração da placa). Se a memória e o disco aparecem ali com o tamanho certo, as peças estão respondendo. Saia sem alterar nada." },
     ],
-    technician: "Tela azul que volta várias vezes por dia, mesmo depois desses passos, costuma indicar memória ou HD/SSD com defeito.",
+    warning: "Só abra o computador desligado e fora da tomada, e nunca abra a fonte. Em notebook, ou se o aparelho está na garantia, não abra: leve a um técnico.",
+    technician: "Se a tela azul volta mesmo com a memória limpa e bem encaixada, ou se o computador trava até dentro da BIOS, a memória ou o HD/SSD pode estar com defeito.",
     question: "Apareceu uma tela azul no meu computador e ele reiniciou sozinho.",
-    video: telaAzulVideo.url,
   },
   {
     slug: "limpar-memoria",
