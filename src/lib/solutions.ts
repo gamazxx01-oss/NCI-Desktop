@@ -3,6 +3,8 @@
  * `video` is set only once a real video exists for that solution.
  */
 
+import telaAzulVideo from "@/assets/videos/tela-azul-voz.mp4.asset.json";
+
 export type SolutionStep = { text: string; command?: string };
 
 export type Solution = {
@@ -59,6 +61,7 @@ export const SOLUTIONS: Solution[] = [
     warning: "Só abra o computador desligado e fora da tomada, e nunca abra a fonte. Em notebook, ou se o aparelho está na garantia, não abra: leve a um técnico.",
     technician: "Se a tela azul volta mesmo com a memória limpa e bem encaixada, ou se o computador trava até dentro da BIOS, a memória ou o HD/SSD pode estar com defeito.",
     question: "Apareceu uma tela azul no meu computador e ele reiniciou sozinho.",
+    video: telaAzulVideo.url,
   },
   {
     slug: "limpar-memoria",
