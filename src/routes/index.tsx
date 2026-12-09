@@ -1,23 +1,82 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Composer } from "@/components/composer";
+import { startThread, type Part } from "@/lib/threads";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "GCI Inteligência — descubra o que há de errado com o seu PC" },
+      {
+        name: "description",
+        content:
+          "Conte o problema, mande uma foto da tela ou grave os bips do computador e receba um passo a passo simples para resolver.",
+      },
+      { property: "og:title", content: "GCI Inteligência — descubra o que há de errado com o seu PC" },
+      {
+        property: "og:description",
+        content: "Ajuda simples para tela azul, lentidão e outros problemas do dia a dia no computador.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const COMMON_PROBLEMS = [
+  { label: "Apareceu uma tela azul", text: "Apareceu uma tela azul no meu computador e ele reiniciou sozinho." },
+  { label: "Está muito lento", text: "Meu computador está muito lento para tudo." },
+  { label: "Não liga", text: "Meu computador não liga." },
+  { label: "Faz bips ao ligar", text: "Meu computador faz bips ao ligar e não mostra nada na tela." },
+  { label: "Fica travando", text: "Meu computador fica travando do nada." },
+  { label: "Sem internet", text: "Meu computador está sem internet." },
+];
+
 function Index() {
+  const navigate = useNavigate();
+  const begin = (parts: Part[]) => {
+    const threadId = startThread(parts);
+    void navigate({ to: "/c/$threadId", params: { threadId } });
+  };
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="flex-1 overflow-y-auto">
+      <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center px-5 py-10">
+        <p className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-signal px-3 py-1 text-sm font-medium text-signal-foreground">
+          <span className="size-2 rounded-full bg-signal-foreground" />
+          Ajuda para o seu computador
+        </p>
+        <h1 className="text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">
+          O que está acontecendo com o seu PC?
+        </h1>
+        <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+          Conte com as suas palavras, mande uma foto da tela ou grave os bips. Eu explico o que pode ser e o que fazer,
+          passo a passo.
+        </p>
+
+        <div className="mt-8">
+          <Composer status="ready" onSend={begin} placeholder="Ex.: meu notebook desliga sozinho quando abro um vídeo…" />
+        </div>
+
+        <h2 className="mt-9 text-sm font-semibold text-muted-foreground">Ou comece por um problema comum</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {COMMON_PROBLEMS.map((problem) => (
+            <li key={problem.label}>
+              <button
+                type="button"
+                onClick={() => begin([{ type: "text", text: problem.text }])}
+                className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground"
+              >
+                {problem.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-10 text-sm text-muted-foreground">
+          As dicas são orientações gerais. Antes de mexer no sistema, guarde uma cópia dos seus arquivos importantes.
+        </p>
+      </div>
     </div>
   );
 }

@@ -28,3 +28,16 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Conversations are stored only in the browser, through the single store in `src/lib/threads.ts` (state, streaming reply, saving). Why: there are no accounts, and a reply must keep arriving after the person switches conversation; components never touch localStorage or call `/api/chat` themselves.
+- Each conversation has its own page at `/c/$threadId`; the active conversation always comes from the route param. Why: reloading a link must restore that conversation.
+- Model calls go through `src/routes/api/chat.ts` with `@lovable.dev/ai-gateway`; the system prompt lives in `src/lib/assistant-prompt.server.ts`, and the request shape in `src/lib/chat-request.ts` is validated on both sides. Why: keeps the key and prompt on the server.
+- Beeps are analysed in the browser by the pure functions in `src/lib/beep-detector.ts` and sent to the model as text. Why: the chat model takes no audio input, and pure logic is testable (`src/test/beep-detector.test.ts`).
+- Chat UI is composed from `src/components/ai-elements/*`; `MessageResponse` runs without the streamdown code/math/mermaid plugins. Why: they add megabytes to the Worker bundle.
+- After changing models, rerun `bunx ai-gateway generate --model <slug>`; never hand-edit `src/generated/ai-gateway`.
+- Phone–PC connection: `pc_devices` and `pc_commands` have RLS on with no policies and are reached only through `src/lib/pairing.server.ts` (service role), which checks the PC's secret or the phone's token on every call. Why: there are no accounts, so the secrets are the only proof of who is calling; never add an anon policy or query these tables from the browser.
+- The pairing code is `PC-` plus six digits derived from the PC's seed and the 30-second window (`src/lib/pairing-code.ts`); the PC must press Permitir before a phone can send anything. Why: a six-digit code alone could be guessed.
+- `/pc` renders outside `AppShell` (checked by pathname in `app-shell.tsx`). Why: the PC screen shows only the code and received commands.
+- Commands are the fenced code blocks of an assistant answer (`src/lib/commands.ts`); the system prompt asks for one command per block. The web app only delivers them to the PC screen; nothing here executes them.

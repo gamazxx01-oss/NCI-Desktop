@@ -1,0 +1,99 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { GatewayError, streamResponse, type ResponsesInputItem } from "@lovable.dev/ai-gateway";
+import { chatRequestSchema, type ChatRequest, type ChatStreamLine } from "@/lib/chat-request";
+import { ASSISTANT_INSTRUCTIONS } from "@/lib/assistant-prompt.server";
+
+const MAX_BODY_CHARS = 9_000_000;
+
+function json(body: { error: string }, status: number) {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+}
+
+function failureMessage(error: unknown): string {
+  if (error instanceof GatewayError) {
+    if (error.httpStatus === 402) return "O assistente está sem créditos no momento. Avise quem cuida do app.";
+    if (error.httpStatus === 429) return "Muita gente pedindo ajuda agora. Espere um minutinho e tente de novo.";
+  }
+  return "Não consegui responder agora. Tente de novo em instantes.";
+}
+
+function toInput(messages: ChatRequest["messages"]): ResponsesInputItem[] {
+  return messages.map((message): ResponsesInputItem => {
+    if (message.role === "assistant") {
+      const text = message.parts.map((part) => (part.type === "text" ? part.text : "")).join("\n");
+      return { role: "assistant", content: text };
+    }
+    return {
+      role: "user",
+      content: message.parts.map((part) => {
+        if (part.type === "image") return { type: "input_image" as const, image_url: part.url, detail: "auto" as const };
+        if (part.type === "beep") {
+          return {
+            type: "input_text" as const,
+            text: `[O app gravou os bips do computador pelo microfone e detectou este padrão: ${part.pattern}.]`,
+          };
+        }
+        return { type: "input_text" as const, text: part.text };
+      }),
+    };
+  });
+}
+
+export const Route = createFileRoute("/api/chat")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const raw = await request.text();
+        if (raw.length > MAX_BODY_CHARS) return json({ error: "As fotos ficaram grandes demais. Envie menos fotos por vez." }, 413);
+        let parsed;
+        try {
+          parsed = chatRequestSchema.safeParse(JSON.parse(raw));
+        } catch {
+          return json({ error: "Pedido inválido." }, 400);
+        }
+        if (!parsed.success) return json({ error: "Pedido inválido." }, 400);
+
+        let stream;
+        try {
+          stream = await streamResponse(
+            {
+              model: "openai/gpt-6-astra",
+              instructions: ASSISTANT_INSTRUCTIONS,
+              input: toInput(parsed.data.messages),
+            },
+            // Fires only when the person presses Stop or leaves; there is no timer.
+            { signal: request.signal },
+          );
+        } catch (error) {
+          console.error("chat: gateway refused the request", error);
+          const status = error instanceof GatewayError && error.httpStatus ? error.httpStatus : 502;
+          return json({ error: failureMessage(error) }, status >= 400 && status < 600 ? status : 502);
+        }
+
+        const encoder = new TextEncoder();
+        const body = new ReadableStream<Uint8Array>({
+          async start(controller) {
+            const write = (line: ChatStreamLine) => controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
+            try {
+              for await (const event of stream) {
+                if (event.type === "response.output_text.delta") write({ t: "d", v: event.delta });
+              }
+              write({ t: "done" });
+            } catch (error) {
+              if (!request.signal.aborted) {
+                console.error("chat: stream failed", error);
+                write({ t: "error", message: failureMessage(error) });
+              }
+            } finally {
+              controller.close();
+            }
+          },
+        });
+
+        return new Response(body, {
+          headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      },
+    },
+  },
+});
