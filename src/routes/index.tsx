@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Composer } from "@/components/composer";
 import { startThread, type Part } from "@/lib/threads";
 
@@ -72,6 +72,13 @@ function Index() {
             </li>
           ))}
         </ul>
+
+        <Link
+          to="/solucoes"
+          className="mt-6 inline-flex w-fit items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          Ver todas as soluções prontas, passo a passo
+        </Link>
 
         <p className="mt-10 text-sm text-muted-foreground">
           As dicas são orientações gerais. Antes de mexer no sistema, guarde uma cópia dos seus arquivos importantes.

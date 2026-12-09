@@ -5,3 +5,5 @@
 - [x] Commands found in the assistant's answers can be sent from the phone to the connected PC, which shows them ready to copy and run.
 - [ ] Commands running by themselves on the PC: waits on a program installed on the PC, built outside this web app; a website cannot run commands.
 - [ ] Beep recording was tested with simulated sound only, not with a real microphone and a real PC.
+- [x] Solutions area: one page listing the common problems, each with its own step-by-step page.
+- [ ] A 15–40 second motion-graphics video (animated steps, user's choice) for each of the 8 solutions.

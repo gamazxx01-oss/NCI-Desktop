@@ -41,3 +41,5 @@ use the editor.
 - The pairing code is `PC-` plus six digits derived from the PC's seed and the 30-second window (`src/lib/pairing-code.ts`); the PC must press Permitir before a phone can send anything. Why: a six-digit code alone could be guessed.
 - `/pc` renders outside `AppShell` (checked by pathname in `app-shell.tsx`). Why: the PC screen shows only the code and received commands.
 - Commands are the fenced code blocks of an assistant answer (`src/lib/commands.ts`); the system prompt asks for one command per block. The web app only delivers them to the PC screen; nothing here executes them.
+- Ready-made solutions are a small fixed set in `src/lib/solutions.ts`, each with its own page at `/solucoes/$slug`; a step's `command` reuses `AnswerCommands` so it can be sent to the connected PC. Why: one place for the content, crawlable pages; move it to the database if the set starts growing.
+- A solution's `video` is set only when a real video file exists; the page shows no player otherwise. Why: no placeholder media.

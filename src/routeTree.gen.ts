@@ -14,6 +14,8 @@ import { Route as ConectarRouteImport } from './routes/conectar'
 import { Route as PcRouteImport } from './routes/pc'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as CThreadIdRouteImport } from './routes/c.$threadId'
+import { Route as SolucoesIndexRouteImport } from './routes/solucoes.index'
+import { Route as SolucoesSlugRouteImport } from './routes/solucoes.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +42,16 @@ const CThreadIdRoute = CThreadIdRouteImport.update({
   path: '/c/$threadId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SolucoesIndexRoute = SolucoesIndexRouteImport.update({
+  id: '/solucoes/',
+  path: '/solucoes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolucoesSlugRoute = SolucoesSlugRouteImport.update({
+  id: '/solucoes/$slug',
+  path: '/solucoes/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +59,8 @@ export interface FileRoutesByFullPath {
   '/pc': typeof PcRoute
   '/api/chat': typeof ApiChatRoute
   '/c/$threadId': typeof CThreadIdRoute
+  '/solucoes/$slug': typeof SolucoesSlugRoute
+  '/solucoes/': typeof SolucoesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +68,8 @@ export interface FileRoutesByTo {
   '/pc': typeof PcRoute
   '/api/chat': typeof ApiChatRoute
   '/c/$threadId': typeof CThreadIdRoute
+  '/solucoes/$slug': typeof SolucoesSlugRoute
+  '/solucoes': typeof SolucoesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +78,37 @@ export interface FileRoutesById {
   '/pc': typeof PcRoute
   '/api/chat': typeof ApiChatRoute
   '/c/$threadId': typeof CThreadIdRoute
+  '/solucoes/$slug': typeof SolucoesSlugRoute
+  '/solucoes/': typeof SolucoesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/conectar' | '/pc' | '/api/chat' | '/c/$threadId'
+  fullPaths:
+    | '/'
+    | '/conectar'
+    | '/pc'
+    | '/api/chat'
+    | '/c/$threadId'
+    | '/solucoes/$slug'
+    | '/solucoes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/conectar' | '/pc' | '/api/chat' | '/c/$threadId'
-  id: '__root__' | '/' | '/conectar' | '/pc' | '/api/chat' | '/c/$threadId'
+  to:
+    | '/'
+    | '/conectar'
+    | '/pc'
+    | '/api/chat'
+    | '/c/$threadId'
+    | '/solucoes/$slug'
+    | '/solucoes'
+  id:
+    | '__root__'
+    | '/'
+    | '/conectar'
+    | '/pc'
+    | '/api/chat'
+    | '/c/$threadId'
+    | '/solucoes/$slug'
+    | '/solucoes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +117,8 @@ export interface RootRouteChildren {
   PcRoute: typeof PcRoute
   ApiChatRoute: typeof ApiChatRoute
   CThreadIdRoute: typeof CThreadIdRoute
+  SolucoesSlugRoute: typeof SolucoesSlugRoute
+  SolucoesIndexRoute: typeof SolucoesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +158,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CThreadIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/solucoes/': {
+      id: '/solucoes/'
+      path: '/solucoes'
+      fullPath: '/solucoes/'
+      preLoaderRoute: typeof SolucoesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solucoes/$slug': {
+      id: '/solucoes/$slug'
+      path: '/solucoes/$slug'
+      fullPath: '/solucoes/$slug'
+      preLoaderRoute: typeof SolucoesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +181,8 @@ const rootRouteChildren: RootRouteChildren = {
   PcRoute: PcRoute,
   ApiChatRoute: ApiChatRoute,
   CThreadIdRoute: CThreadIdRoute,
+  SolucoesSlugRoute: SolucoesSlugRoute,
+  SolucoesIndexRoute: SolucoesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

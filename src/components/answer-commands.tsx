@@ -9,7 +9,15 @@ import { sendCommandToPc } from "@/lib/pairing.functions";
 import { usePhoneConnection } from "@/lib/pc-link";
 
 /** The commands found in one assistant answer, each sendable to the connected PC. */
-export function AnswerCommands({ answer, label }: { answer: string; label: string }) {
+export function AnswerCommands({
+  answer,
+  label,
+  heading = "Comandos desta resposta",
+}: {
+  answer: string;
+  label: string;
+  heading?: string;
+}) {
   const commands = extractCommands(answer);
   const connection = usePhoneConnection();
   const send = useMutation({ mutationFn: useServerFn(sendCommandToPc) });
@@ -20,8 +28,8 @@ export function AnswerCommands({ answer, label }: { answer: string; label: strin
   const link = connection.link;
 
   return (
-    <div className="mt-1 rounded-xl border border-border bg-card p-3">
-      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Comandos desta resposta</p>
+    <div className="mt-2 rounded-xl border border-border bg-card p-3">
+      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{heading}</p>
       <ul className="mt-2 space-y-2">
         {commands.map((command) => (
           <li key={command} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">

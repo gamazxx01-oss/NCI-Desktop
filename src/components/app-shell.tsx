@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
-import { MenuIcon, MonitorIcon, PlusIcon, SmartphoneIcon, Trash2Icon } from "lucide-react";
+import { BookOpenIcon, MenuIcon, MonitorIcon, PlusIcon, SmartphoneIcon, Trash2Icon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -76,6 +76,14 @@ function ThreadList({ onNavigate }: { onNavigate?: () => void }) {
         </ul>
       </nav>
       <div className="space-y-1 border-t border-sidebar-border px-3 py-3">
+        <Link
+          to="/solucoes"
+          onClick={onNavigate}
+          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-sidebar-accent/60"
+        >
+          <BookOpenIcon className="size-4 shrink-0" />
+          Soluções
+        </Link>
         <Link
           to="/conectar"
           onClick={onNavigate}
