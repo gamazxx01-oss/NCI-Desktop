@@ -3,6 +3,8 @@
  * `video` is set only once a real video exists for that solution.
  */
 
+import telaAzulVideo from "@/assets/videos/tela-azul.mp4.asset.json";
+
 export type SolutionStep = { text: string; command?: string };
 
 export type Solution = {
@@ -56,6 +58,7 @@ export const SOLUTIONS: Solution[] = [
     ],
     technician: "Tela azul que volta várias vezes por dia, mesmo depois desses passos, costuma indicar memória ou HD/SSD com defeito.",
     question: "Apareceu uma tela azul no meu computador e ele reiniciou sozinho.",
+    video: telaAzulVideo.url,
   },
   {
     slug: "limpar-memoria",
