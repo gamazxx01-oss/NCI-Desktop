@@ -3,6 +3,7 @@
  * `video` is set only once a real video exists for that solution.
  */
 
+import naoLigaVideo from "@/assets/videos/nao-liga-voz.mp4.asset.json";
 import telaAzulVideo from "@/assets/videos/tela-azul-voz.mp4.asset.json";
 
 export type SolutionStep = { text: string; command?: string };
@@ -40,6 +41,7 @@ export const SOLUTIONS: Solution[] = [
     warning: "Nunca abra a fonte de alimentação. Ela guarda energia mesmo fora da tomada.",
     technician: "Se nada acender mesmo com tomada e cabo funcionando, o defeito costuma ser na fonte, no carregador ou na placa-mãe.",
     question: "Meu computador não liga. Já conferi o cabo e a tomada.",
+    video: naoLigaVideo.url,
   },
   {
     slug: "tela-azul",
