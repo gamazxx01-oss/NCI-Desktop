@@ -6,6 +6,7 @@ import { Shimmer } from "@/components/ai-elements/shimmer";
 import { AnswerCommands } from "@/components/answer-commands";
 import { BrandMark } from "@/components/brand-mark";
 import { Composer } from "@/components/composer";
+import { LegalNotice } from "@/components/legal-notice";
 import { Button } from "@/components/ui/button";
 import { runAssistant, sendMessage, stopAssistant, useThreads, type ChatMessage } from "@/lib/threads";
 
@@ -151,6 +152,7 @@ function ThreadPage() {
           onStop={() => stopAssistant(threadId)}
           placeholder="Responda aqui ou conte o que aconteceu…"
         />
+        <LegalNotice className="mt-2 text-center text-xs" />
       </div>
     </div>
   );

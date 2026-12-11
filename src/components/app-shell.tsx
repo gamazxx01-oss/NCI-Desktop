@@ -104,6 +104,18 @@ function ThreadList({ onNavigate }: { onNavigate?: () => void }) {
       </div>
       <p className="border-t border-sidebar-border px-5 py-4 text-xs leading-relaxed text-sidebar-foreground/55">
         As conversas ficam guardadas só neste aparelho.
+        <span className="mt-2 flex gap-4">
+          <Link to="/termos" onClick={onNavigate} className="underline underline-offset-2 hover:text-sidebar-foreground">
+            Termos de uso
+          </Link>
+          <Link
+            to="/privacidade"
+            onClick={onNavigate}
+            className="underline underline-offset-2 hover:text-sidebar-foreground"
+          >
+            Privacidade
+          </Link>
+        </span>
       </p>
     </div>
   );

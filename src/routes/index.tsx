@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Composer } from "@/components/composer";
+import { LegalNotice } from "@/components/legal-notice";
 import { startThread, type Part } from "@/lib/threads";
 
 export const Route = createFileRoute("/")({
@@ -80,9 +81,7 @@ function Index() {
           Ver todas as soluções prontas, passo a passo
         </Link>
 
-        <p className="mt-10 text-sm text-muted-foreground">
-          As dicas são orientações gerais. Antes de mexer no sistema, guarde uma cópia dos seus arquivos importantes.
-        </p>
+        <LegalNotice className="mt-10 text-sm" />
       </div>
     </div>
   );

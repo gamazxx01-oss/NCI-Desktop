@@ -8,3 +8,6 @@
 - [x] Solutions area: one page listing the common problems, each with its own step-by-step page.
 - [x] Video for "tela-azul" (38.8 s, pt-BR narration, physical steps only), asset `tela-azul-voz.mp4`, shown on its page.
 - [ ] The other 7 solution videos, same look and narrated (template in /mnt/documents/videos/modelo-animacao/, voice Gemini TTS "Sulafat", model google/gemini-3.1-flash-tts-preview). User chose (2026-12-10): one video at a time, stop when credits run out (4.4 left at start). Done: nao-liga (39.8 s, asset nao-liga-voz.mp4, on its page; one video cost about 1.7 credits). Remaining order: bips, esquentando (physical), then lento, limpar-memoria, travando, sem-internet (teach on the PC itself when possible, physical only when there is no other way). After each: review frames/audio, `lovable-assets create`, set `video` in solutions.ts, check the page.
+- [x] Terms of use and privacy pages, plus the warning that the site cannot solve 100% of problems (home and conversation screens).
+- [ ] Terms/privacy have no owner name or contact yet: waits on the user saying who is responsible and a contact e-mail.
+- [ ] AI provider: user keeps the built-in one for now (2026-12-11); worried about replies stopping when credits end.

@@ -44,3 +44,4 @@ use the editor.
 - Ready-made solutions are a small fixed set in `src/lib/solutions.ts`, each with its own page at `/solucoes/$slug`; a step's `command` reuses `AnswerCommands` so it can be sent to the connected PC. Why: one place for the content, crawlable pages; move it to the database if the set starts growing.
 - A solution's `video` is set only when a real video file exists; the page shows no player otherwise. Why: no placeholder media.
 - Solution videos are CDN assets: the MP4 stays in /mnt/documents/videos, and `src/assets/videos/<slug>.mp4.asset.json` (from `lovable-assets create`) is imported in `solutions.ts`. Why: MP4s must not be committed to the repository.
+- The standing warning (the site cannot solve every problem) is the single `LegalNotice` component, shown on the home and conversation screens; `/termos` and `/privacidade` share `LegalPage`. Why: one wording everywhere; update the privacy page whenever what leaves the device changes.
