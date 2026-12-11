@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { GatewayError, streamResponse, type ResponsesInputItem } from "@lovable.dev/ai-gateway";
 import { chatRequestSchema, type ChatRequest, type ChatStreamLine } from "@/lib/chat-request";
 import { ASSISTANT_INSTRUCTIONS } from "@/lib/assistant-prompt.server";
+import { backupSources } from "@/lib/backup-providers.server";
+import { firstWorking, type AnswerSource } from "@/lib/fallback";
 
 const MAX_BODY_CHARS = 9_000_000;
 
@@ -53,31 +55,44 @@ export const Route = createFileRoute("/api/chat")({
         }
         if (!parsed.success) return json({ error: "Pedido inválido." }, 400);
 
-        let stream;
+        const { messages } = parsed.data;
+        const builtIn: AnswerSource = {
+          name: "lovable",
+          async *open() {
+            const stream = await streamResponse(
+              { model: "openai/gpt-6-astra", instructions: ASSISTANT_INSTRUCTIONS, input: toInput(messages) },
+              // Fires only when the person presses Stop or leaves; there is no timer.
+              { signal: request.signal },
+            );
+            for await (const event of stream) {
+              if (event.type === "response.output_text.delta") yield event.delta;
+            }
+          },
+        };
+
+        // Every source gets the whole conversation, so a backup picks up where the other stopped.
+        let firstError: unknown;
+        let answer;
         try {
-          stream = await streamResponse(
-            {
-              model: "openai/gpt-6-astra",
-              instructions: ASSISTANT_INSTRUCTIONS,
-              input: toInput(parsed.data.messages),
+          answer = await firstWorking(
+            [builtIn, ...backupSources(ASSISTANT_INSTRUCTIONS, messages, request.signal)],
+            (name, error) => {
+              firstError ??= error;
+              console.error(`chat: ${name} could not answer`, error instanceof GatewayError ? error.code : String(error));
             },
-            // Fires only when the person presses Stop or leaves; there is no timer.
-            { signal: request.signal },
           );
-        } catch (error) {
-          console.error("chat: gateway refused the request", error);
-          const status = error instanceof GatewayError && error.httpStatus ? error.httpStatus : 502;
-          return json({ error: failureMessage(error) }, status >= 400 && status < 600 ? status : 502);
+        } catch {
+          const status = firstError instanceof GatewayError && firstError.httpStatus ? firstError.httpStatus : 502;
+          return json({ error: failureMessage(firstError) }, status >= 400 && status < 600 ? status : 502);
         }
+        const text = answer.text;
 
         const encoder = new TextEncoder();
         const body = new ReadableStream<Uint8Array>({
           async start(controller) {
             const write = (line: ChatStreamLine) => controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
             try {
-              for await (const event of stream) {
-                if (event.type === "response.output_text.delta") write({ t: "d", v: event.delta });
-              }
+              for await (const piece of text) write({ t: "d", v: piece });
               write({ t: "done" });
             } catch (error) {
               if (!request.signal.aborted) {
