@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
-import type { ChatRequest, ChatStreamLine, RequestPart } from "./chat-request";
+import { MAX_TEXT_CHARS, type ChatRequest, type ChatStreamLine, type RequestPart } from "./chat-request";
 
 /**
  * Conversations live in this browser only (no accounts). One module-level store
@@ -24,6 +24,8 @@ const messageSchema = z.object({
   id: z.string(),
   role: z.enum(["user", "assistant"]),
   parts: z.array(partSchema),
+  /** The server's signature of this answer, sent back so the server recognises its own words. */
+  sig: z.string().optional(),
 });
 const threadSchema = z.object({
   id: z.string(),
@@ -133,12 +135,13 @@ function toRequest(messages: ChatMessage[]): ChatRequest {
     messages: recent
       .map((message) => ({
         role: message.role,
+        ...(message.role === "assistant" && message.sig ? { sig: message.sig } : {}),
         parts: message.parts
           .map((part): RequestPart | null => {
             if (part.type === "image_removed" || (part.type === "image" && !withPhotos.includes(message))) {
               return { type: "text", text: "[A pessoa enviou uma foto antes nesta conversa.]" };
             }
-            if (part.type === "text") return part.text.trim() ? { type: "text", text: part.text.slice(0, 6000) } : null;
+            if (part.type === "text") return part.text.trim() ? { type: "text", text: part.text.slice(0, MAX_TEXT_CHARS) } : null;
             return part;
           })
           .filter((part): part is RequestPart => part !== null),
@@ -147,9 +150,9 @@ function toRequest(messages: ChatMessage[]): ChatRequest {
   };
 }
 
-function setAssistantText(threadId: string, messageId: string, text: string) {
+function setAssistantText(threadId: string, messageId: string, text: string, sig?: string) {
   replaceThread(threadId, (thread) => {
-    const reply: ChatMessage = { id: messageId, role: "assistant", parts: [{ type: "text", text }] };
+    const reply: ChatMessage = { id: messageId, role: "assistant", parts: [{ type: "text", text }], ...(sig ? { sig } : {}) };
     const exists = thread.messages.some((m) => m.id === messageId);
     return {
       ...thread,
@@ -205,6 +208,8 @@ export async function runAssistant(threadId: string): Promise<void> {
             if (state.status[threadId] !== "streaming") {
               update({ status: { ...state.status, [threadId]: "streaming" } });
             }
+          } else if (event.t === "done") {
+            if (event.sig && text) setAssistantText(threadId, replyId, text, event.sig);
           } else if (event.t === "error") {
             failure = event.message;
           }

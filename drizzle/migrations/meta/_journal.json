@@ -8,6 +8,13 @@
       "when": 1796846193488,
       "tag": "0000_create_pc_pairing",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797035022764,
+      "tag": "0001_lock_pc_pairing_tables",
+      "breakpoints": true
     }
   ]
 }

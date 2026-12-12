@@ -4,6 +4,7 @@ import { chatRequestSchema, type ChatRequest, type ChatStreamLine } from "@/lib/
 import { ASSISTANT_INSTRUCTIONS } from "@/lib/assistant-prompt.server";
 import { backupSources } from "@/lib/backup-providers.server";
 import { firstWorking, type AnswerSource } from "@/lib/fallback";
+import { assistantText, signTurn, trustedMessages } from "@/lib/turn-signature.server";
 
 const MAX_BODY_CHARS = 9_000_000;
 
@@ -22,8 +23,7 @@ function failureMessage(error: unknown): string {
 function toInput(messages: ChatRequest["messages"]): ResponsesInputItem[] {
   return messages.map((message): ResponsesInputItem => {
     if (message.role === "assistant") {
-      const text = message.parts.map((part) => (part.type === "text" ? part.text : "")).join("\n");
-      return { role: "assistant", content: text };
+      return { role: "assistant", content: assistantText(message) };
     }
     return {
       role: "user",
@@ -55,7 +55,9 @@ export const Route = createFileRoute("/api/chat")({
         }
         if (!parsed.success) return json({ error: "Pedido inválido." }, 400);
 
-        const { messages } = parsed.data;
+        // Only answers this server signed go back to the model as the assistant's own words.
+        const turnSecret = process.env["CHAT_TURN_SECRET"];
+        const messages = await trustedMessages(parsed.data.messages, turnSecret);
         const builtIn: AnswerSource = {
           name: "lovable",
           async *open() {
@@ -92,8 +94,12 @@ export const Route = createFileRoute("/api/chat")({
           async start(controller) {
             const write = (line: ChatStreamLine) => controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
             try {
-              for await (const piece of text) write({ t: "d", v: piece });
-              write({ t: "done" });
+              let whole = "";
+              for await (const piece of text) {
+                whole += piece;
+                write({ t: "d", v: piece });
+              }
+              write(turnSecret ? { t: "done", sig: await signTurn(turnSecret, whole) } : { t: "done" });
             } catch (error) {
               if (!request.signal.aborted) {
                 console.error("chat: stream failed", error);
