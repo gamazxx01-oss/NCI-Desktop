@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { LegalContact } from "@/components/legal-contact";
 import { LegalPage, type LegalSection } from "@/components/legal-page";
 
 export const Route = createFileRoute("/termos")({
@@ -97,6 +98,10 @@ const SECTIONS: LegalSection[] = [
         vigor é sempre a que está nesta página. Continuar usando o site significa concordar com ela.
       </p>
     ),
+  },
+  {
+    title: "Responsável e contato",
+    body: <LegalContact purpose="Para dúvidas, reclamações ou avisos sobre estes termos, fale com a gente:" />,
   },
 ];
 
