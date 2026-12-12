@@ -4,10 +4,12 @@ import { Conversation, ConversationContent, ConversationScrollButton } from "@/c
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { AnswerCommands } from "@/components/answer-commands";
+import { AnswerSolutions } from "@/components/answer-solutions";
 import { BrandMark } from "@/components/brand-mark";
 import { Composer } from "@/components/composer";
 import { LegalNotice } from "@/components/legal-notice";
 import { Button } from "@/components/ui/button";
+import { withoutSolutionMarkers } from "@/lib/solution-links";
 import { runAssistant, sendMessage, stopAssistant, useThreads, type ChatMessage } from "@/lib/threads";
 
 export const Route = createFileRoute("/c/$threadId")({
@@ -112,9 +114,10 @@ function ThreadPage() {
                 </div>
                 <MessageContent className="text-base leading-relaxed">
                   <MessageResponse isAnimating={current === "streaming" && index === thread.messages.length - 1}>
-                    {message.parts.map((part) => (part.type === "text" ? part.text : "")).join("")}
+                    {withoutSolutionMarkers(message.parts.map((part) => (part.type === "text" ? part.text : "")).join(""))}
                   </MessageResponse>
                 </MessageContent>
+                <AnswerSolutions answer={message.parts.map((part) => (part.type === "text" ? part.text : "")).join("")} />
                 {current === "streaming" && index === thread.messages.length - 1 ? null : (
                   <AnswerCommands
                     answer={message.parts.map((part) => (part.type === "text" ? part.text : "")).join("")}

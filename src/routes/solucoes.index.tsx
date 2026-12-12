@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRightIcon, ClockIcon } from "lucide-react";
+import { ChevronRightIcon, ClockIcon, PlayIcon } from "lucide-react";
+import { VideosNotice } from "@/components/videos-notice";
 import { SOLUTIONS } from "@/lib/solutions";
 
 export const Route = createFileRoute("/solucoes/")({
@@ -27,7 +28,8 @@ function SolutionsPage() {
         <p className="mt-3 max-w-xl text-lg text-muted-foreground">
           Os problemas mais comuns do computador, cada um com o passo a passo para resolver.
         </p>
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+        <VideosNotice className="mt-6" />
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {SOLUTIONS.map((solution) => (
             <li key={solution.slug}>
               <Link
@@ -38,8 +40,15 @@ function SolutionsPage() {
                 <span className="min-w-0">
                   <span className="block font-display text-lg leading-snug font-semibold">{solution.title}</span>
                   <span className="mt-1 block text-sm text-muted-foreground">{solution.summary}</span>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                    <ClockIcon className="size-3.5" /> {solution.time}
+                  <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      <ClockIcon className="size-3.5" /> {solution.time}
+                    </span>
+                    {solution.video ? (
+                      <span className="inline-flex items-center gap-1.5 text-primary">
+                        <PlayIcon className="size-3.5" /> Com vídeo
+                      </span>
+                    ) : null}
                   </span>
                 </span>
                 <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" />

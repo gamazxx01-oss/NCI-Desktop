@@ -11,3 +11,4 @@
 - [x] Terms of use and privacy pages, plus the warning that the site cannot solve 100% of problems (home and conversation screens).
 - [ ] Terms/privacy have no owner name or contact yet: waits on the user saying who is responsible and a contact e-mail.
 - [ ] Backup AIs: chain built and tested (built-in → Gemini → Groq → OpenRouter). Waits on the user's keys (GOOGLE_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY); once added, test each provider for real and confirm its default model id (Gemini and Groq ids unverified).
+- [x] Chat linked to Soluções: asking for a video or solution makes the assistant send its card (video when it exists); notice that only the existing videos are available so far, on Soluções, on solutions without video and in the assistant's answers.

@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { ArrowLeftIcon, ClockIcon, MessageCircleIcon, TriangleAlertIcon, WrenchIcon } from "lucide-react";
 import { AnswerCommands } from "@/components/answer-commands";
 import { Button } from "@/components/ui/button";
+import { VideosNotice } from "@/components/videos-notice";
 import { findSolution } from "@/lib/solutions";
 import { startThread } from "@/lib/threads";
 
@@ -74,7 +75,9 @@ function SolutionPage() {
             preload="metadata"
             aria-label={`Vídeo: ${solution.title}`}
           />
-        ) : null}
+        ) : (
+          <VideosNotice className="mt-6" />
+        )}
 
         <h2 className="mt-8 text-sm font-semibold text-muted-foreground">É este o seu caso?</h2>
         <ul className="mt-2 flex flex-wrap gap-2">
