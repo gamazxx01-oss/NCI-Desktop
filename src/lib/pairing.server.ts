@@ -13,6 +13,12 @@ const PC_PAIRABLE_MS = 60_000;
 /** A connection request the PC did not answer expires. */
 const REQUEST_TTL_MS = 120_000;
 const COMMANDS_SHOWN = 30;
+/**
+ * A PC record nobody checked in on for this long is deleted (its commands go with it).
+ * Registering needs no account, so this is what keeps abandoned records from piling up;
+ * a PC that comes back later simply registers again.
+ */
+const PC_KEPT_MS = 24 * 60 * 60 * 1000;
 
 export type SentCommand = { id: string; label: string; command: string; done: boolean; createdAt: string };
 export type PhoneOnPc = "none" | "asking" | "connected";
@@ -56,6 +62,11 @@ function phoneOnPc(row: { phone_token_hash: string | null; phone_approved: boole
 }
 
 export async function registerPc(): Promise<{ deviceId: string; secret: string }> {
+  const stale = new Date(Date.now() - PC_KEPT_MS).toISOString();
+  const { error: pruneError } = await supabaseAdmin.from("pc_devices").delete().lt("last_seen_at", stale);
+  // Cleaning up must never stop a PC from opening.
+  if (pruneError) console.error("pairing: could not remove old PC records", pruneError.message);
+
   const secret = randomHex(32);
   const { data, error } = await supabaseAdmin
     .from("pc_devices")
