@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { GatewayError, streamResponse, type ResponsesInputItem } from "@lovable.dev/ai-gateway";
 import { chatRequestSchema, type ChatRequest, type ChatStreamLine } from "@/lib/chat-request";
 import { ASSISTANT_INSTRUCTIONS } from "@/lib/assistant-prompt.server";
+import { chatCaller } from "@/lib/chat-auth.server";
 import { backupSources } from "@/lib/backup-providers.server";
 import { firstWorking, type AnswerSource } from "@/lib/fallback";
 import { assistantText, signTurn, trustedMessages } from "@/lib/turn-signature.server";
@@ -45,6 +46,8 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        // Only signed-in people talk to the assistant; the screen hiding the box is not the check.
+        if (!(await chatCaller(request))) return json({ error: "Entre na sua conta para conversar com o assistente." }, 401);
         const raw = await request.text();
         if (raw.length > MAX_BODY_CHARS) return json({ error: "As fotos ficaram grandes demais. Envie menos fotos por vez." }, 413);
         let parsed;

@@ -8,6 +8,8 @@ import { AnswerSolutions } from "@/components/answer-solutions";
 import { BrandMark } from "@/components/brand-mark";
 import { Composer } from "@/components/composer";
 import { LegalNotice } from "@/components/legal-notice";
+import { SignInPrompt } from "@/components/sign-in-prompt";
+import { useAccount } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 import { withoutSolutionMarkers } from "@/lib/solution-links";
 import { runAssistant, sendMessage, stopAssistant, useThreads, type ChatMessage } from "@/lib/threads";
@@ -74,6 +76,7 @@ function ThreadPage() {
   const thread = threads.find((t) => t.id === threadId);
   const current = status[threadId] ?? "ready";
   const busy = current === "submitted" || current === "streaming";
+  const { account, ready } = useAccount();
 
   if (!loaded) return <div className="flex-1" />;
 
@@ -135,7 +138,7 @@ function ThreadPage() {
             </div>
           ) : null}
 
-          {waitingForReply ? (
+          {waitingForReply && account ? (
             <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
               <p className="min-w-0 flex-1 text-sm">{errors[threadId] ?? "Ainda não respondi a sua última mensagem."}</p>
               <Button variant="outline" onClick={() => void runAssistant(threadId)}>
@@ -148,13 +151,19 @@ function ThreadPage() {
       </Conversation>
 
       <div className="mx-auto w-full max-w-3xl px-4 pb-4">
-        <Composer
-          key={threadId}
-          status={current}
-          onSend={(parts) => sendMessage(threadId, parts)}
-          onStop={() => stopAssistant(threadId)}
-          placeholder="Responda aqui ou conte o que aconteceu…"
-        />
+        {!ready ? (
+          <div className="h-24" />
+        ) : account ? (
+          <Composer
+            key={threadId}
+            status={current}
+            onSend={(parts) => sendMessage(threadId, parts)}
+            onStop={() => stopAssistant(threadId)}
+            placeholder="Responda aqui ou conte o que aconteceu…"
+          />
+        ) : (
+          <SignInPrompt />
+        )}
         <LegalNotice className="mt-2 text-center text-xs" />
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
-import { BookOpenIcon, MenuIcon, MonitorIcon, PlusIcon, SmartphoneIcon, Trash2Icon } from "lucide-react";
+import { BookOpenIcon, MenuIcon, MonitorIcon, PlusIcon, SettingsIcon, SmartphoneIcon, Trash2Icon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -101,6 +101,14 @@ function ThreadList({ onNavigate }: { onNavigate?: () => void }) {
           <MonitorIcon className="size-4 shrink-0" />
           Este é o PC
         </Link>
+        <Link
+          to="/configuracoes"
+          onClick={onNavigate}
+          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-sidebar-accent/60"
+        >
+          <SettingsIcon className="size-4 shrink-0" />
+          Configurações
+        </Link>
       </div>
       <p className="border-t border-sidebar-border px-5 py-4 text-xs leading-relaxed text-sidebar-foreground/55">
         As conversas ficam guardadas só neste aparelho.
@@ -148,7 +156,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             </SheetContent>
           </Sheet>
           <BrandMark className="size-8" />
-          <span className="font-display font-semibold">GCI Inteligência</span>
+          <span className="min-w-0 flex-1 truncate font-display font-semibold">GCI Inteligência</span>
+          <Link
+            to="/configuracoes"
+            aria-label="Configurações"
+            className="grid size-10 shrink-0 place-items-center rounded-lg border border-border"
+          >
+            <SettingsIcon className="size-5" />
+          </Link>
         </header>
         <main className="flex min-h-0 flex-1 flex-col">{children}</main>
       </div>

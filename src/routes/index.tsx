@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Composer } from "@/components/composer";
 import { LegalNotice } from "@/components/legal-notice";
+import { SignInPrompt } from "@/components/sign-in-prompt";
+import { useAccount } from "@/lib/account";
 import { startThread, type Part } from "@/lib/threads";
 
 export const Route = createFileRoute("/")({
@@ -35,6 +37,7 @@ const COMMON_PROBLEMS = [
 
 function Index() {
   const navigate = useNavigate();
+  const { account, ready } = useAccount();
   const begin = (parts: Part[]) => {
     const threadId = startThread(parts);
     void navigate({ to: "/c/$threadId", params: { threadId } });
@@ -56,9 +59,17 @@ function Index() {
         </p>
 
         <div className="mt-8">
-          <Composer status="ready" onSend={begin} placeholder="Ex.: meu notebook desliga sozinho quando abro um vídeo…" />
+          {!ready ? (
+            <div className="h-32" />
+          ) : account ? (
+            <Composer status="ready" onSend={begin} placeholder="Ex.: meu notebook desliga sozinho quando abro um vídeo…" />
+          ) : (
+            <SignInPrompt />
+          )}
         </div>
 
+        {account ? (
+          <>
         <h2 className="mt-9 text-sm font-semibold text-muted-foreground">Ou comece por um problema comum</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
           {COMMON_PROBLEMS.map((problem) => (
@@ -73,6 +84,8 @@ function Index() {
             </li>
           ))}
         </ul>
+          </>
+        ) : null}
 
         <Link
           to="/solucoes"

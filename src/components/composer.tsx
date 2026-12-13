@@ -1,4 +1,4 @@
-import { AudioLinesIcon, CameraIcon, XIcon } from "lucide-react";
+import { AudioLinesIcon, CameraIcon, ImagePlusIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   PromptInput,
@@ -54,11 +54,30 @@ function Attachments({ beep, onRemoveBeep }: { beep: string | null; onRemoveBeep
 
 function Tools({ onRecord }: { onRecord: () => void }) {
   const attachments = usePromptInputAttachments();
+  const camera = useRef<HTMLInputElement>(null);
   return (
-    <PromptInputTools>
+    <PromptInputTools className="flex-wrap">
+      {/* Opens the camera on a phone; on a computer it falls back to choosing a file. */}
+      <input
+        ref={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        data-testid="camera-input"
+        onChange={(event) => {
+          const taken = Array.from(event.target.files ?? []);
+          event.target.value = "";
+          if (taken.length > 0) attachments.add(taken);
+        }}
+      />
       <PromptInputButton size="sm" onClick={attachments.openFileDialog}>
+        <ImagePlusIcon />
+        <span>Adicionar foto</span>
+      </PromptInputButton>
+      <PromptInputButton size="sm" onClick={() => camera.current?.click()}>
         <CameraIcon />
-        <span>Foto</span>
+        <span>Tirar foto</span>
       </PromptInputButton>
       <PromptInputButton size="sm" onClick={onRecord}>
         <AudioLinesIcon />

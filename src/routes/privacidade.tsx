@@ -21,15 +21,29 @@ export const Route = createFileRoute("/privacidade")({
 
 const SECTIONS: LegalSection[] = [
   {
-    title: "Não existe cadastro",
-    body: <p>O site não pede nome, e-mail nem senha. Não criamos uma conta para você.</p>,
+    title: "Sua conta",
+    body: (
+      <>
+        <p>
+          Para conversar com o assistente é preciso criar uma conta, só com e-mail e senha. Não pedimos nome, foto nem
+          outro dado. O e-mail fica guardado em nossos servidores para você entrar, confirmar a conta e recuperar a
+          senha.
+        </p>
+        <p>
+          A senha é guardada de forma protegida: ninguém da equipe consegue ver a sua senha. Ao criar ou trocar a
+          senha, conferimos se ela já apareceu em vazamentos conhecidos, sem enviar a senha para ninguém. Enquanto
+          você estiver na conta, o navegador guarda os dados que mantêm você conectado.
+        </p>
+      </>
+    ),
   },
   {
     title: "Suas conversas ficam no seu aparelho",
     body: (
       <p>
         As conversas são guardadas só no navegador do aparelho em que foram feitas. Elas não aparecem em outro aparelho
-        e somem se você apagar a conversa ou limpar os dados do navegador.
+        e somem se você apagar a conversa ou limpar os dados do navegador. Elas não ficam ligadas à conta: quem usar
+        o mesmo navegador vê as conversas feitas nele. A cor do site que você escolhe também fica só no aparelho.
       </p>
     ),
   },
@@ -63,8 +77,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Quando você conecta o celular a um PC, guardamos em nossos servidores os dados necessários para a conexão
-        funcionar: a identificação do PC, a autorização dada e os comandos enviados do celular para ele. Não há nome
-        nem contato ligado a esses dados.
+        funcionar: a identificação do PC, a autorização dada e os comandos enviados do celular para ele. Esses dados
+        não ficam ligados à sua conta.
       </p>
     ),
   },
@@ -136,7 +150,7 @@ function PrivacyPage() {
   return (
     <LegalPage
       title="Privacidade"
-      updated="11 de dezembro de 2026"
+      updated="13 de dezembro de 2026"
       intro="Aqui explicamos, em palavras simples, o que acontece com o que você escreve, fotografa e grava no GCI Inteligência."
       sections={SECTIONS}
     />

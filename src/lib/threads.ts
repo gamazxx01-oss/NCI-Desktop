@@ -1,3 +1,4 @@
+import { authHeader } from "@/lib/account";
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { MAX_TEXT_CHARS, type ChatRequest, type ChatStreamLine, type RequestPart } from "./chat-request";
@@ -181,7 +182,7 @@ export async function runAssistant(threadId: string): Promise<void> {
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(await authHeader()) },
       body: JSON.stringify(toRequest(thread.messages)),
       signal: controller.signal,
     });
